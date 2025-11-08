@@ -1,10 +1,10 @@
-# Text Hyperlinker WordPress Plugin
+# LDHyperlink WordPress Plugin
 
 A WordPress plugin that automatically hyperlinks text matching your site's categories and tags.
 
 ## Description
 
-Text Hyperlinker automatically scans your post content and converts any text that matches your WordPress categories or tags into clickable hyperlinks. This helps improve internal linking and SEO by automatically creating connections between related content.
+LDHyperlink automatically scans your post content and converts any text that matches your WordPress categories or tags into clickable hyperlinks. This helps improve internal linking and SEO by automatically creating connections between related content.
 
 ## Features
 
@@ -15,9 +15,26 @@ Text Hyperlinker automatically scans your post content and converts any text tha
 
 ## Installation
 
-1. Upload the `text-hyperlinker.php` file to the `/wp-content/plugins/` directory
+### Via WordPress Admin (Recommended)
+1. Run the build command: `.\build.ps1`
+2. Upload the generated zip file from the `dist/` folder via WordPress Admin > Plugins > Add New > Upload Plugin
+3. Activate the plugin through the 'Plugins' menu in WordPress
+4. The plugin will automatically start hyperlinking matching text in your posts
+
+### Manual Installation
+1. Upload the `ldhyperlink.php` file to the `/wp-content/plugins/ldhyperlink/` directory
 2. Activate the plugin through the 'Plugins' menu in WordPress
 3. The plugin will automatically start hyperlinking matching text in your posts
+
+## Building for Distribution
+
+To create a zip file for manual upload:
+
+```powershell
+.\build.ps1
+```
+
+This will create a `ldhyperlink-1.0.zip` file in the `dist/` directory that you can upload via the WordPress admin interface.
 
 ## How It Works
 
