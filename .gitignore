@@ -1,0 +1,16 @@
+# WordPress
+wp-config.php
+.htaccess
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+*.log
