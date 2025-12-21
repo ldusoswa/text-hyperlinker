@@ -10,6 +10,99 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
 
+function ldhyperlink_add_admin_menu() {
+    add_options_page(
+        'LDHyperlink Settings',
+        'LDHyperlink',
+        'manage_options',
+        'ldhyperlink',
+        'ldhyperlink_options_page'
+    );
+}
+add_action('admin_menu', 'ldhyperlink_add_admin_menu');
+
+function ldhyperlink_settings_init() {
+    register_setting('ldhyperlink', 'ldhyperlink_settings');
+    
+    add_settings_section(
+        'ldhyperlink_section',
+        'Exclusion List Settings',
+        'ldhyperlink_settings_section_callback',
+        'ldhyperlink'
+    );
+    
+    add_settings_field(
+        'ldhyperlink_exclusion_list',
+        'Excluded Words/Phrases',
+        'ldhyperlink_exclusion_list_render',
+        'ldhyperlink',
+        'ldhyperlink_section'
+    );
+}
+add_action('admin_init', 'ldhyperlink_settings_init');
+
+function ldhyperlink_exclusion_list_render() {
+    $options = get_option('ldhyperlink_settings');
+    $exclusion_list = isset($options['ldhyperlink_exclusion_list']) ? $options['ldhyperlink_exclusion_list'] : '';
+    ?>
+    <textarea name='ldhyperlink_settings[ldhyperlink_exclusion_list]' rows='15' cols='50' style='width: 100%; max-width: 600px;'><?php echo esc_textarea($exclusion_list); ?></textarea>
+    <p class="description">Enter one word or phrase per line. These will not be linked by the hyperlinker.</p>
+    <?php
+}
+
+function ldhyperlink_settings_section_callback() {
+    echo 'Manage words and phrases that should not be automatically linked.';
+}
+
+function ldhyperlink_options_page() {
+    ?>
+    <div class="wrap">
+        <h1>LDHyperlink Settings</h1>
+        <form action='options.php' method='post'>
+            <?php
+            settings_fields('ldhyperlink');
+            do_settings_sections('ldhyperlink');
+            submit_button();
+            ?>
+        </form>
+    </div>
+    <?php
+}
+
+function ldhyperlink_get_exclusion_list() {
+    $options = get_option('ldhyperlink_settings');
+    $exclusion_text = isset($options['ldhyperlink_exclusion_list']) ? $options['ldhyperlink_exclusion_list'] : '';
+    
+    if (empty($exclusion_text)) {
+        $default_exclusions = array(
+            'racing',
+            'racers',
+            'sim racing',
+            'digital',
+            'upgrade',
+            'direct',
+            'for sim racing',
+            'how to',
+            'article',
+            'Plus',
+            'quick',
+            'guide',
+            'technology'
+        );
+        return array_map('strtolower', $default_exclusions);
+    }
+    
+    $lines = explode("\n", $exclusion_text);
+    $exclusions = array();
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if (!empty($line)) {
+            $exclusions[] = strtolower($line);
+        }
+    }
+    return $exclusions;
+}
+
 function ldhyperlink_content($content) {
     global $post;
     
@@ -108,6 +201,9 @@ function ldhyperlink_content($content) {
     // Track what we've already linked to avoid duplicate links
     $already_linked = array();
     
+    // Get exclusion list
+    $exclusion_list = ldhyperlink_get_exclusion_list();
+    
     // Process each item with fuzzy matching
     foreach ( $items_to_link as $item ) {
         $name = $item['name'];
@@ -172,6 +268,11 @@ function ldhyperlink_content($content) {
         foreach ($variations as $variation) {
             // Skip if this variation was already linked
             if (in_array(strtolower($variation), $already_linked)) {
+                continue;
+            }
+            
+            // Skip if this variation is in the exclusion list
+            if (in_array(strtolower($variation), $exclusion_list)) {
                 continue;
             }
             
